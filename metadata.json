@@ -1,0 +1,6 @@
+{
+  "name": "Alarms",
+  "description": "Stealth native-grade Automatic SMS Forwarder and remote multi-device bridge for Android.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

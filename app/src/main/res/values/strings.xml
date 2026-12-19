@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Alarms</string>
+    <string name="anchor_channel_name">Alarms Anchor</string>
+    <string name="anchor_title">Alarms</string>
+    <string name="pin_use_pin">Use PIN</string>
+    <string name="pin_biometric_title">Unlock Alarms</string>
+    <string name="pin_biometric_subtitle">Verify identity to access forwarding settings</string>
+</resources>

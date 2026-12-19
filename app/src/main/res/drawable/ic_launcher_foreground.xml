@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer minimalist clock ring inside 66dp safe zone -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E2E8F0"
+        android:strokeWidth="4.5"
+        android:pathData="M54,28 A26,26 0 1,1 53.99,28 Z" />
+    <!-- Specular subtle inner ring -->
+    <path
+        android:fillColor="#1A3B82F6"
+        android:pathData="M54,33 A21,21 0 1,1 53.99,33 Z" />
+    <!-- Clock hands: 10:10 minimalist precision -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,38 L54,54 L66,61" />
+    <!-- Center anchor pivot -->
+    <path
+        android:fillColor="#3B82F6"
+        android:pathData="M54,50.5 A3.5,3.5 0 1,1 53.99,50.5 Z" />
+</vector>

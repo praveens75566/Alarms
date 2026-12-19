@@ -1,0 +1,261 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish (e.g. v1.0.0). Leave blank to build artifacts only."
+        required: false
+        default: ""
+        type: string
+      prerelease:
+        description: "Mark GitHub Release as pre-release"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, Sign & Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release metadata
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            RAW_TAG="${INPUT_TAG:-}"
+          else
+            RAW_TAG="${REF_NAME}"
+          fi
+          APP_VERSION=$(grep -E '^\s*versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/' || true)
+          if [ -n "$RAW_TAG" ]; then
+            PUBLISH="true"
+            RELEASE_TAG="$RAW_TAG"
+            ASSET_VER="${RAW_TAG#v}"
+          else
+            PUBLISH="false"
+            RELEASE_TAG=""
+            ASSET_VER="${APP_VERSION:-1.0.0}-ci"
+          fi
+          # Sanitize version string for filenames
+          ASSET_VER=$(echo "$ASSET_VER" | tr -cd 'A-Za-z0-9._-')
+          if [ -z "$ASSET_VER" ]; then
+            ASSET_VER="1.0.0"
+          fi
+          IS_PRE="${INPUT_PRERELEASE:-false}"
+          if [[ "$RELEASE_TAG" =~ -(alpha|beta|rc|pre) ]]; then
+            IS_PRE="true"
+          fi
+          {
+            echo "publish=${PUBLISH}"
+            echo "tag=${RELEASE_TAG}"
+            echo "asset_version=${ASSET_VER}"
+            echo "prerelease=${IS_PRE}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Resolved release tag='${RELEASE_TAG}', asset_version='${ASSET_VER}', publish=${PUBLISH}, prerelease=${IS_PRE}"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Ensure Android API 37 SDK & licenses
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0" \
+            || sdkmanager --install "platforms;android-37" "build-tools;36.0.0" \
+            || echo "::warning::Pre-install of API 37 SDK failed; Gradle will attempt automatic download."
+
+      - name: Ensure executable Gradle wrapper
+        shell: bash
+        run: chmod +x ./gradlew
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure debug keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ] && [ -s debug.keystore.base64 ]; then
+              tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+            else
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
+
+      - name: Prepare release signing keystore
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          KS_PATH="${RUNNER_TEMP}/release-upload.jks"
+          if [ -n "${KEYSTORE_BASE64}" ] && [ -n "${STORE_PASSWORD}" ] && [ -n "${KEY_PASSWORD}" ]; then
+            printf '%s' "${KEYSTORE_BASE64}" | tr -d '\r\n ' | base64 -d > "${KS_PATH}"
+            # Verify alias matches app/build.gradle.kts (keyAlias = "upload")
+            if ! keytool -list -keystore "${KS_PATH}" -storepass "${STORE_PASSWORD}" -alias upload > /dev/null 2>&1; then
+              echo "::error::KEYSTORE_BASE64 does not contain alias 'upload' or STORE_PASSWORD is invalid."
+              exit 1
+            fi
+            {
+              echo "KEYSTORE_PATH=${KS_PATH}"
+              echo "STORE_PASSWORD=${STORE_PASSWORD}"
+              echo "KEY_PASSWORD=${KEY_PASSWORD}"
+            } >> "$GITHUB_ENV"
+            echo "mode=production" >> "$GITHUB_OUTPUT"
+            echo "Using production release keystore from repository secrets."
+          else
+            EPHEMERAL_PW=$(openssl rand -hex 24)
+            echo "::add-mask::${EPHEMERAL_PW}"
+            keytool -genkeypair \
+              -keystore "${KS_PATH}" \
+              -storetype JKS \
+              -storepass "${EPHEMERAL_PW}" \
+              -alias upload \
+              -keypass "${EPHEMERAL_PW}" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 3650 \
+              -dname "CN=Alarms CI,O=Alarms,C=US" > /dev/null 2>&1
+            {
+              echo "KEYSTORE_PATH=${KS_PATH}"
+              echo "STORE_PASSWORD=${EPHEMERAL_PW}"
+              echo "KEY_PASSWORD=${EPHEMERAL_PW}"
+            } >> "$GITHUB_ENV"
+            echo "mode=ephemeral" >> "$GITHUB_OUTPUT"
+            echo "::warning::Repository signing secrets (KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD) are not configured. Signed with a temporary CI keystore — configure secrets for consistent production updates."
+          fi
+
+      - name: Run unit tests
+        shell: bash
+        run: ./gradlew :app:testDebugUnitTest --stacktrace --no-daemon
+
+      - name: Build signed Release APK & AAB
+        shell: bash
+        run: ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace --no-daemon
+
+      - name: Package release assets and SHA-256 checksums
+        id: assets
+        env:
+          ASSET_VER: ${{ steps.meta.outputs.asset_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT_DIR="${RUNNER_TEMP}/release-assets"
+          rm -rf "${OUT_DIR}"
+          mkdir -p "${OUT_DIR}"
+
+          APK_SRC=$(find app/build/outputs/apk/release -name '*.apk' | head -n1)
+          AAB_SRC=$(find app/build/outputs/bundle/release -name '*.aab' | head -n1)
+          if [ -z "${APK_SRC}" ] || [ ! -f "${APK_SRC}" ]; then
+            echo "::error::Release APK was not produced."
+            exit 1
+          fi
+          if [ -z "${AAB_SRC}" ] || [ ! -f "${AAB_SRC}" ]; then
+            echo "::error::Release AAB was not produced."
+            exit 1
+          fi
+
+          cp "${APK_SRC}" "${OUT_DIR}/Alarms-${ASSET_VER}.apk"
+          cp "${AAB_SRC}" "${OUT_DIR}/Alarms-${ASSET_VER}.aab"
+
+          if [ -f "app/build/outputs/mapping/release/mapping.txt" ]; then
+            cp "app/build/outputs/mapping/release/mapping.txt" "${OUT_DIR}/Alarms-${ASSET_VER}-mapping.txt"
+          fi
+
+          (cd "${OUT_DIR}" && sha256sum Alarms-* > SHA256SUMS.txt)
+          ls -lh "${OUT_DIR}"
+          echo "out_dir=${OUT_DIR}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release artifacts to workflow run
+        uses: actions/upload-artifact@v4
+        with:
+          name: alarms-release-${{ steps.meta.outputs.asset_version }}
+          path: ${{ steps.assets.outputs.out_dir }}/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Compose release notes
+        if: steps.meta.outputs.publish == 'true'
+        env:
+          SIGNING_MODE: ${{ steps.signing.outputs.mode }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          NOTES="${RUNNER_TEMP}/release-notes.md"
+          {
+            echo "## Alarms ${RELEASE_TAG}"
+            echo ""
+            if [ "${SIGNING_MODE}" = "production" ]; then
+              echo "> **Signing:** Signed with the repository production upload keystore."
+            else
+              echo "> **Signing Warning:** Signed with an ephemeral CI keystore because \`KEYSTORE_BASE64\`, \`STORE_PASSWORD\`, and \`KEY_PASSWORD\` secrets were not configured. Configure those secrets before distributing production upgrades."
+            fi
+            echo ""
+            echo "### Artifacts"
+            echo "- \`Alarms-${RELEASE_TAG#v}.apk\` — Signed universal release APK (R8 minified & resource-shrunk)"
+            echo "- \`Alarms-${RELEASE_TAG#v}.aab\` — Signed Android App Bundle"
+            echo "- \`SHA256SUMS.txt\` — SHA-256 verification checksums"
+            echo "- \`*-mapping.txt\` — R8 ProGuard mapping file (keep for crash deobfuscation)"
+          } > "${NOTES}"
+          echo "notes_file=${NOTES}" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Alarms ${{ steps.meta.outputs.tag }}
+          body_path: ${{ env.notes_file }}
+          generate_release_notes: true
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          files: ${{ steps.assets.outputs.out_dir }}/*
+
+      - name: Remove temporary signing keystore
+        if: always()
+        shell: bash
+        run: rm -f "${RUNNER_TEMP}/release-upload.jks"

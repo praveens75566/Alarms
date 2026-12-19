@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Alarms.Obsidian" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/obsidian_canvas</item>
+        <item name="android:colorBackground">@color/obsidian_canvas</item>
+        <item name="android:statusBarColor">@color/obsidian_canvas</item>
+        <item name="android:navigationBarColor">@color/obsidian_canvas</item>
+        <item name="android:textViewStyle">@style/AlarmsTextBase</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+
+    <style name="Theme.Alarms.Amoled" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/amoled_canvas</item>
+        <item name="android:colorBackground">@color/amoled_canvas</item>
+        <item name="android:statusBarColor">@color/amoled_canvas</item>
+        <item name="android:navigationBarColor">@color/amoled_canvas</item>
+        <item name="android:textViewStyle">@style/AlarmsTextBase</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+
+    <style name="Theme.Alarms.Light" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/light_canvas</item>
+        <item name="android:colorBackground">@color/light_canvas</item>
+        <item name="android:statusBarColor">@color/light_canvas</item>
+        <item name="android:navigationBarColor">@color/light_canvas</item>
+        <item name="android:textViewStyle">@style/AlarmsTextBaseLight</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>

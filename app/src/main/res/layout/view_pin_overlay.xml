@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/pin_overlay_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/obsidian_canvas"
+    android:clickable="true"
+    android:fillViewport="true"
+    android:focusable="true"
+    android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="24dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="24dp">
+
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="0.6" />
+
+        <!-- Brand Security Emblem -->
+        <FrameLayout
+            android:id="@+id/fl_pin_emblem"
+            android:layout_width="64dp"
+            android:layout_height="64dp">
+
+            <ImageView
+                android:id="@+id/iv_pin_emblem"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_shield_lock" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tv_pin_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:letterSpacing="0.08"
+            android:text="ALARMS LOCKED"
+            android:textColor="@color/text_primary_dark"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/tv_pin_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Enter 4–8 digit offline PIN"
+            android:textColor="@color/text_secondary_dark"
+            android:textSize="13sp" />
+
+        <!-- Dynamic tactile dot indicator row (zero stored-length leak) -->
+        <LinearLayout
+            android:id="@+id/ll_pin_dots"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:orientation="horizontal" />
+
+        <TextView
+            android:id="@+id/tv_pin_error"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:minHeight="22dp"
+            android:text=""
+            android:textColor="@color/accent_crimson"
+            android:textSize="12sp" />
+
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="0.5" />
+
+        <!-- Precision 3x4 Tactile Circular Keypad -->
+        <GridLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:columnCount="3"
+            android:rowCount="4">
+
+            <Button
+                android:id="@+id/key_1"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:fontFeatureSettings="tnum"
+                android:text="1"
+                android:textColor="@color/text_primary_dark"
+                android:textSize="26sp" />
+
+            <Button
+                android:id="@+id/key_2"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:fontFeatureSettings="tnum"
+                android:text="2"
+                android:textColor="@color/text_primary_dark"
+                android:textSize="26sp" />
+
+            <Button
+                android:id="@+id/key_3"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:fontFeatureSettings="tnum"
+                android:text="3"
+                android:textColor="@color/text_primary_dark"
+                android:textSize="26sp" />
+
+            <Button
+                android:id="@+id/key_4"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:fontFeatureSettings="tnum"
+                android:text="4"
+                android:textColor="@color/text_primary_dark"
+                android:textSize="26sp" />
+
+            <Button
+                android:id="@+id/key_5"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:fontFeatureSettings="tnum"
+                android:text="5"
+                android:textColor="@color/text_primary_dark"
+                android:textSize="26sp" />
+
+            <Button
+                android:id="@+id/key_6"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:fontFeatureSettings="tnum"
+                android:text="6"
+                android:textColor="@color/text_primary_dark"
+                android:textSize="26sp" />
+
+            <Button
+                android:id="@+id/key_7"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:fontFeatureSettings="tnum"
+                android:text="7"
+                android:textColor="@color/text_primary_dark"
+                android:textSize="26sp" />
+
+            <Button
+                android:id="@+id/key_8"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:fontFeatureSettings="tnum"
+                android:text="8"
+                android:textColor="@color/text_primary_dark"
+                android:textSize="26sp" />
+
+            <Button
+                android:id="@+id/key_9"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:fontFeatureSettings="tnum"
+                android:text="9"
+                android:textColor="@color/text_primary_dark"
+                android:textSize="26sp" />
+
+            <Button
+                android:id="@+id/key_bio_or_clear"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:contentDescription="Biometric unlock or clear PIN"
+                android:text="BIO"
+                android:textColor="@color/accent_blue"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/key_0"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:fontFeatureSettings="tnum"
+                android:text="0"
+                android:textColor="@color/text_primary_dark"
+                android:textSize="26sp" />
+
+            <Button
+                android:id="@+id/key_del"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_margin="8dp"
+                android:background="@drawable/bg_keypad_key"
+                android:contentDescription="Delete digit"
+                android:text="⌫"
+                android:textColor="@color/text_secondary_dark"
+                android:textSize="22sp" />
+        </GridLayout>
+
+        <Button
+            android:id="@+id/btn_pin_unlock"
+            style="@android:style/Widget.DeviceDefault.Button.Borderless"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_btn_primary"
+            android:letterSpacing="0.06"
+            android:text="UNLOCK"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="14sp" />
+
+        <Space
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="0.4" />
+        </LinearLayout>
+</ScrollView>

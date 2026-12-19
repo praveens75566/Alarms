@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Deep Obsidian (Default) -->
+    <color name="obsidian_canvas">#FF080A0D</color>
+    <color name="obsidian_surface">#FF0E1218</color>
+    <color name="obsidian_card">#FF131922</color>
+    <color name="obsidian_sheet">#FF1A222E</color>
+    <color name="obsidian_border">#FF222C3B</color>
+    <color name="obsidian_border_strong">#FF303E52</color>
+    <color name="obsidian_specular">#22FFFFFF</color>
+
+    <!-- AMOLED Black -->
+    <color name="amoled_canvas">#FF000000</color>
+    <color name="amoled_surface">#FF07090C</color>
+    <color name="amoled_card">#FF0F141C</color>
+    <color name="amoled_sheet">#FF171F2B</color>
+    <color name="amoled_border">#FF232D3D</color>
+    <color name="amoled_border_strong">#FF334155</color>
+
+    <!-- Light Architectural Slate -->
+    <color name="light_canvas">#FFF1F5F9</color>
+    <color name="light_surface">#FFFFFFFF</color>
+    <color name="light_card">#FFFFFFFF</color>
+    <color name="light_sheet">#FFE8EEF5</color>
+    <color name="light_border">#FFD3DCE8</color>
+    <color name="light_border_strong">#FFB5C3D6</color>
+
+    <!-- Typography Tokens -->
+    <color name="text_primary_dark">#FFF4F7FB</color>
+    <color name="text_secondary_dark">#FF9AA8BC</color>
+    <color name="text_muted">#FF66758A</color>
+
+    <color name="text_primary_light">#FF0F172A</color>
+    <color name="text_secondary_light">#FF475569</color>
+    <color name="text_muted_light">#FF64748B</color>
+
+    <!-- Semantic Instrument Accents -->
+    <color name="accent_blue">#FF3B82F6</color>
+    <color name="accent_blue_deep">#FF2563EB</color>
+    <color name="accent_emerald">#FF10B981</color>
+    <color name="accent_amber">#FFF59E0B</color>
+    <color name="accent_crimson">#FFEF4444</color>
+    <color name="accent_violet">#FF8B5CF6</color>
+    <color name="accent_cyan">#FF06B6D4</color>
+
+    <!-- Semantic Dim Fills -->
+    <color name="accent_blue_dim">#223B82F6</color>
+    <color name="accent_emerald_dim">#2210B981</color>
+    <color name="accent_amber_dim">#22F59E0B</color>
+    <color name="accent_crimson_dim">#22EF4444</color>
+    <color name="accent_violet_dim">#228B5CF6</color>
+    <color name="accent_cyan_dim">#2206B6D4</color>
+
+    <!-- Semantic Pill Borders -->
+    <color name="accent_blue_border">#663B82F6</color>
+    <color name="accent_emerald_border">#6610B981</color>
+    <color name="accent_amber_border">#66F59E0B</color>
+    <color name="accent_crimson_border">#66EF4444</color>
+
+    <!-- Light Semantic Text Overrides (High WCAG Contrast) -->
+    <color name="accent_emerald_text_light">#FF047857</color>
+    <color name="accent_amber_text_light">#FFB45309</color>
+    <color name="accent_crimson_text_light">#FFB91C1C</color>
+    <color name="accent_blue_text_light">#FF1D4ED8</color>
+
+    <color name="white">#FFFFFFFF</color>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AlarmsTextBase" parent="android:Widget.DeviceDefault.TextView">
+        <item name="android:breakStrategy">simple</item>
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:textColor">@color/text_primary_dark</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+
+    <style name="Theme.Alarms.Obsidian" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/obsidian_canvas</item>
+        <item name="android:colorBackground">@color/obsidian_canvas</item>
+        <item name="android:statusBarColor">@color/obsidian_canvas</item>
+        <item name="android:navigationBarColor">@color/obsidian_surface</item>
+        <item name="android:textViewStyle">@style/AlarmsTextBase</item>
+        <item name="android:colorAccent">@color/accent_blue</item>
+        <item name="android:colorControlActivated">@color/accent_blue</item>
+        <item name="android:windowDisablePreview">false</item>
+    </style>
+
+    <style name="Theme.Alarms.Amoled" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/amoled_canvas</item>
+        <item name="android:colorBackground">@color/amoled_canvas</item>
+        <item name="android:statusBarColor">@color/amoled_canvas</item>
+        <item name="android:navigationBarColor">@color/amoled_surface</item>
+        <item name="android:textViewStyle">@style/AlarmsTextBase</item>
+        <item name="android:colorAccent">@color/accent_blue</item>
+        <item name="android:colorControlActivated">@color/accent_blue</item>
+        <item name="android:windowDisablePreview">false</item>
+    </style>
+
+    <style name="Theme.Alarms.Light" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/light_canvas</item>
+        <item name="android:colorBackground">@color/light_canvas</item>
+        <item name="android:statusBarColor">@color/light_canvas</item>
+        <item name="android:navigationBarColor">@color/light_surface</item>
+        <item name="android:textViewStyle">@style/AlarmsTextBaseLight</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/accent_blue_deep</item>
+        <item name="android:colorControlActivated">@color/accent_blue_deep</item>
+        <item name="android:windowDisablePreview">false</item>
+    </style>
+
+    <style name="AlarmsTextBaseLight" parent="android:Widget.DeviceDefault.Light.TextView">
+        <item name="android:breakStrategy">simple</item>
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:textColor">@color/text_primary_light</item>
+        <item name="android:fontFamily">@font/inter</item>
+    </style>
+</resources>
