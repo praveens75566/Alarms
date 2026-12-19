@@ -9,7 +9,7 @@ android {
   defaultConfig {
     applicationId = "com.alarms.sync"
     minSdk = 28
-    targetSdk = 31
+    targetSdk = 35
     versionCode = 1
     versionName = "1.0.0"
     resourceConfigurations += listOf("en")
@@ -66,11 +66,6 @@ android {
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
-  }
-
-  lint {
-    // targetSdk is intentionally pinned to 31 for sideloaded background SMS & exact-alarm behavior
-    disable += "ExpiredTargetSdkVersion"
   }
 }
 

@@ -24,7 +24,7 @@ Stealth, native-grade **Automatic SMS Forwarder** and remote multi-device bridge
 | Package / Application ID | `com.alarms.sync` |
 | Language | Kotlin (JVM 17) |
 | UI | Android Framework Views + ViewBinding |
-| `minSdk` / `targetSdk` / `compileSdk` | `28` / `31` / `37` |
+| `minSdk` / `targetSdk` / `compileSdk` | `28` / `35` / `37` |
 | AGP / Gradle | `9.1.1` / `9.3.1` |
 | Runtime Dependencies | `okhttp:4.12.0` |
 | Test Dependencies | `junit:4.13.2` |
@@ -117,8 +117,7 @@ Two workflows are included under `.github/workflows/`:
 Runs automatically on pushes and pull requests to `main` / `master` (and manually via *Run workflow*):
 - Sets up JDK 17, Android SDK (`platforms;android-37.0`), Gradle caching, and a valid `debug.keystore`.
 - Runs `:app:testDebugUnitTest`, `:app:assembleDebug`, and `:app:minifyReleaseWithR8`.
-- Runs `:app:lintDebug` as a non-blocking report (since `targetSdk = 31` is intentionally pinned for sideload/background SMS behavior).
-- Uploads the debug APK plus test and lint reports as workflow artifacts.
+- Runs `:app:lintDebug` as a non-blocking report and uploads the debug APK plus test and lint reports as workflow artifacts.
 
 ### 2. Android Release (`release.yml`)
 Runs automatically when pushing a version tag matching `v*` (e.g. `v1.0.0`), or manually via *Run workflow* (with optional `tag` and `prerelease` inputs):
@@ -133,9 +132,26 @@ Runs automatically when pushing a version tag matching `v*` (e.g. `v1.0.0`), or 
 
 ---
 
+## Installing & Google Play Protect
+
+Modern Android devices in many regions enforce **Google Play Protect Enhanced Fraud Protection**, which automatically blocks sideloaded APKs installed from browsers, messaging apps, or file managers whenever they request `RECEIVE_SMS` or `READ_SMS`—even without an "Install anyway" button. This app already targets **Android 15 (`targetSdk = 35`)**, enforces **HTTPS by default** (`network_security_config.xml`), avoids aggressive class repackaging in R8, and declares all API 33/34+ notification and foreground-service permissions cleanly.
+
+Because Play Protect's internet-sideload block is enforced by Google Play Services on high-risk SMS permissions, use one of these supported install methods to run the full app without losing any features:
+
+1. **ADB over USB (recommended for personal devices):**
+   ```bash
+   adb install -r Alarms-1.0.0.apk
+   ```
+   Enable *Developer Options → USB Debugging* on the phone, connect over USB, and run the command above. Standard developer installs are not blocked by Play Protect's browser/file-manager fraud filter.
+2. **Android Studio:** Open the project and click **Run** directly onto your connected device.
+3. **Google Play Console (Internal Testing):** Upload the signed `Alarms-<version>.aab` to an Internal Testing track with your persistent upload keystore and submit the SMS permissions declaration form.
+
+---
+
 ## Permissions & Privacy
 
 - All data stays on your device in local SQLite (`WAL`) with Keystore AES-256-GCM encryption for secrets.
+- HTTPS is enforced globally via `network_security_config.xml` (cleartext HTTP is permitted only for `localhost`, `127.0.0.1`, `10.0.2.2`, and `.local` mDNS hosts).
 - `allowBackup="false"` and explicit exclusion rules prevent cloud backups or device-to-device extraction.
 - Zero broad storage permissions (`READ_EXTERNAL_STORAGE`, `READ_MEDIA_*`) — backup import/export uses Android's Storage Access Framework picker.
 - Zero dynamic code loading, zero ad SDKs, and zero telemetry.

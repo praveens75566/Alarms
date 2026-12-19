@@ -1,5 +1,4 @@
--allowaccessmodification
--repackageclasses 'a'
+# Keep standard package structure for transparent release binaries & readable crash traces
 
 # Keep AndroidManifest entrypoints
 -keep public class com.alarms.sync.AlarmsApplication

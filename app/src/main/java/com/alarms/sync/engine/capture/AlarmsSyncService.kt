@@ -100,6 +100,14 @@ class AlarmsSyncService : Service() {
         }
     }
 
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        // Android 15+ (API 35) enforces a 6-hour/24h cap on dataSync foreground services.
+        // Hand off seamlessly to JobScheduler & SMS receivers instead of crashing.
+        SurvivalScheduler.scheduleResurrectJob(this)
+        SurvivalScheduler.scheduleInboxWatchJob(this)
+        stopSelf(startId)
+    }
+
     override fun onDestroy() {
         isRunning = false
         unregisterNetworkWatcher()

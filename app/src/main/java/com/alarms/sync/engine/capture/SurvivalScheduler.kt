@@ -35,7 +35,9 @@ object SurvivalScheduler {
         try {
             context.startForegroundService(intent)
         } catch (e: Throwable) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) {
+            if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) ||
+                e is SecurityException
+            ) {
                 scheduleExpeditedFallback(context)
             }
         }

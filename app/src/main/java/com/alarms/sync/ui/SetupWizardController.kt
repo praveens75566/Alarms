@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -413,15 +414,17 @@ class SetupWizardController(
         addStatusRow(smsCard, R.drawable.ic_sms_bridge, "SMS & Dual-SIM Access", smsOk, "GRANTED", "REQUIRED")
         if (!smsOk) {
             smsCard.addView(UiHelpers.makeActionButton(activity, palette, "Grant SMS & SIM Permissions", primary = true) {
-                onRequestPermissions(
-                    arrayOf(
-                        Manifest.permission.RECEIVE_SMS,
-                        Manifest.permission.READ_SMS,
-                        Manifest.permission.SEND_SMS,
-                        Manifest.permission.READ_PHONE_STATE,
-                        Manifest.permission.READ_PHONE_NUMBERS
-                    )
-                )
+                val perms = ArrayList<String>(6).apply {
+                    add(Manifest.permission.RECEIVE_SMS)
+                    add(Manifest.permission.READ_SMS)
+                    add(Manifest.permission.SEND_SMS)
+                    add(Manifest.permission.READ_PHONE_STATE)
+                    add(Manifest.permission.READ_PHONE_NUMBERS)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        add(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+                onRequestPermissions(perms.toTypedArray())
             })
         }
         b.setupBodyContainer.addView(smsCard)

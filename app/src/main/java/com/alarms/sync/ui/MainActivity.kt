@@ -931,19 +931,30 @@ class MainActivity : SecureActivity(),
 
     private fun handleHealthFix(issueKey: String) {
         when (issueKey) {
-            "perm_sms" -> requestPermissions(
-                arrayOf(
-                    Manifest.permission.RECEIVE_SMS,
-                    Manifest.permission.READ_SMS,
-                    Manifest.permission.SEND_SMS,
-                    Manifest.permission.READ_PHONE_STATE,
-                    Manifest.permission.READ_PHONE_NUMBERS
-                ),
-                REQ_PERMISSIONS
-            )
+            "perm_sms" -> {
+                val perms = ArrayList<String>(6).apply {
+                    add(Manifest.permission.RECEIVE_SMS)
+                    add(Manifest.permission.READ_SMS)
+                    add(Manifest.permission.SEND_SMS)
+                    add(Manifest.permission.READ_PHONE_STATE)
+                    add(Manifest.permission.READ_PHONE_NUMBERS)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        add(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+                requestPermissions(perms.toTypedArray(), REQ_PERMISSIONS)
+            }
             "battery_opt" -> try { startActivity(OemSurvivalHelper.buildBatteryOptimizationIntent(this)) } catch (_: Throwable) {}
             "exact_alarm" -> try { startActivity(OemSurvivalHelper.buildExactAlarmSettingsIntent(this)) } catch (_: Throwable) {}
-            "anchor_notif" -> try { startActivity(OemSurvivalHelper.buildNotificationSettingsIntent(this)) } catch (_: Throwable) {}
+            "anchor_notif" -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_PERMISSIONS)
+                } else {
+                    try { startActivity(OemSurvivalHelper.buildNotificationSettingsIntent(this)) } catch (_: Throwable) {}
+                }
+            }
             "tg_409" -> ChannelModals.openChannelEditor(this, modalController, ChannelType.TELEGRAM) { refreshCurrentTab() }
             "keystore_safe" -> Toast.makeText(this, "Unlock lockscreen & re-save credentials if needed", Toast.LENGTH_LONG).show()
             "clock_skew" -> ServiceLocator.networkMonitor(this).clearClockSkewFlag().also { refreshCurrentTab() }
